@@ -125,6 +125,11 @@ UNITY_TO_EN = {
 }
 
 
+def path_key(path: Path) -> str:
+    """Sort like Windows does, whatever the system: the same files everywhere."""
+    return path.name.lower()
+
+
 def is_valid_gtin(gtin: str) -> bool:
     if not gtin.isdigit() or len(gtin) not in (8, 12, 13, 14):
         return False
@@ -263,7 +268,7 @@ def main() -> int:
     mfr_display_name: dict[str, str] = {}
     mfr_source_files: dict[str, list[Path]] = defaultdict(list)
 
-    for cat_dir in sorted(p for p in DATA_DIR.iterdir() if p.is_dir()):
+    for cat_dir in sorted((p for p in DATA_DIR.iterdir() if p.is_dir()), key=path_key):
         en_cat_name = DIR_TO_EN.get(cat_dir.name)
         if not en_cat_name:
             print(
@@ -276,13 +281,13 @@ def main() -> int:
         cat_rows_de: list[str] = []
         cat_rows_en: list[str] = []
 
-        for mfr_dir in sorted(p for p in cat_dir.iterdir() if p.is_dir()):
+        for mfr_dir in sorted((p for p in cat_dir.iterdir() if p.is_dir()), key=path_key):
             mfr_all_name = f"{mfr_dir.name}_all.csv"
             en_mfr_dir = en_cat_dir / mfr_dir.name
             mfr_rows_de: list[str] = []
             mfr_rows_en: list[str] = []
 
-            for csv_file in sorted(mfr_dir.glob("*.csv")):
+            for csv_file in sorted(mfr_dir.glob("*.csv"), key=path_key):
                 if csv_file.name == mfr_all_name:
                     continue
                 rows_de = read_series_rows(csv_file)
